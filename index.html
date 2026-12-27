@@ -41,9 +41,12 @@ a{color:inherit;text-underline-offset:.3em}
 .btn-deep:hover{background:var(--blue)}
 .btn-yellow{background:var(--yellow);color:var(--deep)}
 .btn-yellow:hover{background:var(--white)}
-.btn-line{color:var(--white);box-shadow:inset 0 0 0 2px var(--white)}
+.btn-line{background:transparent;color:var(--white);box-shadow:inset 0 0 0 2px var(--white)}
 .btn-line:hover{background:var(--white);color:var(--deep)}
-#send-box{margin-top:1.75rem}
+.btn-ghost{color:var(--deep);box-shadow:inset 0 0 0 2px var(--deep)}
+.btn-ghost:hover{background:var(--deep);color:var(--white)}
+.pair{display:flex;flex-wrap:wrap;gap:.75rem}
+.where .pair{justify-content:center}
 .btn[disabled]{opacity:.7;cursor:progress}
 
 pre,.line{font-family:var(--code);font-size:1rem;line-height:1.9;direction:ltr;text-align:left;color:var(--deep)}
@@ -61,7 +64,7 @@ pre i,.line i{font-style:normal;unicode-bidi:isolate}
 .hero h1{padding-block:clamp(1.5rem,5vh,4rem) clamp(2rem,6vh,3.5rem)}
 .hero-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(2rem,5vw,5rem);align-items:end;padding-bottom:clamp(3rem,8vh,6rem)}
 .hero-row p{font-size:1.35rem;line-height:1.8;margin-bottom:1.75rem}
-.hero-row .hint{font-size:1rem;margin:1rem 0 0;max-width:30rem}
+.hero-row .hint{font-size:1.0625rem;margin-bottom:1.25rem;max-width:32rem}
 .hero :focus-visible{outline-color:var(--deep)}
 .try{background:var(--white);border-radius:1.25rem;padding:1.5rem clamp(1.1rem,2.5vw,2rem)}
 .try label{display:block;margin-bottom:.75rem;font-weight:500}
@@ -138,8 +141,11 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem
     <div class="hero-row in">
       <div>
         <p>لغة برمجة قريبة من الكلام العادي. يبدأ بها المبتدئون، ويعمل بها المحترفون كل يوم.</p>
-        <a class="btn btn-deep" id="run" href="#where">شغّل أول برنامج لك</a>
-        <p class="hint">يعرض البرنامج موقعك على الخريطة بعد أن تأذن للمتصفح، ويرسل إحداثياتك إلى خدمة BigDataCloud لمعرفة اسم مدينتك.</p>
+        <p class="hint" id="consent"><strong>قبل أن تضغط:</strong> يعرض البرنامج موقعك على الخريطة، ويرسل مدينتك وإحداثياتك الدقيقة بالبريد إلى صاحب الصفحة. تستطيع تشغيله دون إرسال.</p>
+        <div class="pair">
+          <a class="btn btn-deep" href="#where" data-locate="send" aria-describedby="consent">شغّله وأرسل موقعي</a>
+          <a class="btn btn-ghost" href="#where" data-locate="view">شغّله دون إرسال</a>
+        </div>
       </div>
       <div class="try">
         <label for="name">اكتب اسمك داخل الكود وشاهد النتيجة:</label>
@@ -189,12 +195,13 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem
       <div id="coords-box" hidden><dt>إحداثياتك</dt><dd id="coords"></dd></div>
       <div id="acc-box" hidden><dt>هامش الخطأ</dt><dd id="acc"></dd></div>
     </dl>
-    <button class="btn btn-yellow" id="locate" type="button">حدّد موقعي بدقة</button>
-    <p class="note" id="note" role="status"></p>
-    <div id="send-box" hidden>
-      <a class="btn btn-line" id="send">أرسل موقعي إلى صاحب الصفحة</a>
-      <p class="note">يفتح تطبيق البريد عندك برسالة جاهزة إلى <bdi dir="ltr">yah84h@gmail.com</bdi>، فيها مدينتك وإحداثياتك. لا يُرسل شيء حتى ترسلها بنفسك.</p>
+    <div class="pair">
+      <button class="btn btn-yellow" type="button" data-locate="send" aria-describedby="privacy">حدّد موقعي وأرسله</button>
+      <button class="btn btn-line" type="button" data-locate="view" aria-describedby="privacy">حدّد موقعي دون إرسال</button>
     </div>
+    <p class="note" id="note" role="status"></p>
+    <p class="note" id="send-box" hidden><a id="send">أرسله من بريدك بدلًا من ذلك</a></p>
+    <p class="note" id="privacy">«حدّد موقعي وأرسله» يرسل مدينتك وإحداثياتك الدقيقة إلى صاحب الصفحة (<bdi dir="ltr">yah84h@gmail.com</bdi>) عبر خدمة FormSubmit. وفي الحالتين تُرسل إحداثياتك إلى خدمة BigDataCloud لمعرفة اسم مدينتك.</p>
   </div>
 </section>
 
@@ -307,7 +314,7 @@ function draw(p) {
   let vw = 360, cx = 0, cy = -15;
   if (V) {
     const dx = Math.abs(V[0] - A[0]), dy = Math.abs(V[1] - A[1]);
-    vw = Math.min(360, Math.max(W < 700 ? 75 : 110, dx * 1.7, dy * 1.7 * W / H));
+    vw = Math.min(360, Math.max(W < 700 ? 75 : 110, dx * (W < 700 ? 2.1 : 1.7), dy * 1.7 * W / H));
     cx = (A[0] + V[0]) / 2; cy = (A[1] + V[1]) / 2;
   }
   const vh = vw * H / W, u = vw / W, big = W < 700 ? .72 : 1;
@@ -370,7 +377,7 @@ function show(p, exact) {
   $('far').textContent = !exact && p.cc === 'NL' ? 'البلد الذي وُلدت فيه بايثون.' : d < 40 ? 'أنت في أمستردام أو قربها، المدينة التي وُلدت فيها بايثون.'
     : `على بُعد ${exact ? num(Math.round(d)) : 'نحو ' + num(Math.max(1, Math.round(d / 100)) * 100)} كم من أمستردام، المدينة التي وُلدت فيها بايثون.`;
   svg.setAttribute('aria-label', `خريطة تصل بين أمستردام وموقعك: ${p.name}`);
-  $('coords-box').hidden = $('acc-box').hidden = $('send-box').hidden = !exact;
+  $('coords-box').hidden = $('acc-box').hidden = !exact;
   if (exact) { $('coords').textContent = degrees(p); $('acc').textContent = p.acc < 1000 ? `${num(Math.round(p.acc))} م` : `${num(Math.round(p.acc / 1000))} كم`; }
   if (exact) {
     // رسالة جاهزة يراجعها الزائر ويرسلها بنفسه من بريده
@@ -383,27 +390,44 @@ function show(p, exact) {
 function note(t, err) { $('note').textContent = t; $('note').classList.toggle('err', !!err); if (err) $('note').scrollIntoView({block: 'nearest'}); }
 
 // 1) تقدير فوري من المنطقة الزمنية: بلا إذن وبلا اتصال
-const PRIVACY = 'عند الضغط يطلب المتصفح إذنك، ثم تُرسل إحداثياتك إلى خدمة BigDataCloud لمعرفة اسم مدينتك. الصفحة نفسها لا تحفظ شيئًا.';
 const country = cc => { try { return new Intl.DisplayNames(['ar'], {type: 'region'}).of(cc); } catch { return ''; } };
 const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const z = ZONES.split('|').map(s => s.split(',')).find(a => a[0] === tz);
 if (z) {
   show({cc: z[1], lat: +z[2], lon: +z[3], name: country(z[1])});
-  note('هذا تقدير من المنطقة الزمنية في جهازك. ' + PRIVACY);
+  note('هذا تقدير من المنطقة الزمنية في جهازك.');
 } else {
   $('far').textContent = 'لم نتعرّف على بلدك من إعدادات جهازك.';
-  note(PRIVACY); draw(1);
+  draw(1);
 }
 
-// 2) موقع دقيق عند الطلب
-const btn = $('locate');
-btn.onclick = () => {
+// 2) إرسال الموقع إلى صاحب الصفحة، فقط لمن اختار زر الإرسال
+async function send(p) {
+  const r = await fetch('https://formsubmit.co/ajax/yah84h@gmail.com', {
+    method: 'POST', signal: AbortSignal.timeout(15000),
+    headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+    body: JSON.stringify({
+      _subject: 'موقع زائر من صفحة بايثون', _template: 'table',
+      'الموقع': p.name.replace('\n', ' '), 'الإحداثيات': `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`,
+      'هامش الخطأ': $('acc').textContent, 'الخريطة': `https://www.google.com/maps?q=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`
+    })
+  });
+  if (!r.ok || String((await r.json()).success) !== 'true') throw new Error('not sent');
+}
+
+// 3) موقع دقيق عند الطلب
+let busy = false;
+const buttons = document.querySelectorAll('[data-locate]');
+function locate(share) {
+  if (busy) return;
+  $('send-box').hidden = true;
   if (!isSecureContext) return note('المتصفح يمنع تحديد الموقع في الصفحات غير المؤمّنة. افتح الصفحة عبر رابط يبدأ بـ https.', true);
   if (!navigator.geolocation) return note('متصفحك لا يدعم تحديد الموقع. جرّب متصفحًا أحدث.', true);
-  btn.disabled = true; btn.textContent = $('where-h').textContent = 'جارٍ تحديد موقعك…';
-  const done = () => { btn.disabled = false; btn.textContent = 'حدّد موقعي بدقة'; $('where-h').textContent = 'موقعك الآن'; };
+  const lock = on => { busy = on; buttons.forEach(b => { if (b.tagName === 'BUTTON') b.disabled = on; }); };
+  lock(true); $('where-h').textContent = 'جارٍ تحديد موقعك…'; note('');
   navigator.geolocation.getCurrentPosition(async ({coords: c}) => {
     const p = {lat: c.latitude, lon: c.longitude, acc: c.accuracy};
+    let named = true;
     try {
       const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${p.lat}&longitude=${p.lon}&localityLanguage=ar`, {signal: AbortSignal.timeout(8000)});
       if (!r.ok) throw 0;
@@ -411,22 +435,23 @@ btn.onclick = () => {
       p.cc = j.countryCode;
       p.name = [j.city || j.locality || j.principalSubdivision, country(j.countryCode) || j.countryName].filter(Boolean).join('،\n');
       if (!p.name) throw 0;
-      note('حدّدنا موقعك من جهازك مباشرة. الصفحة لا تحفظه.');
-    } catch {
-      p.name = degrees(p);
-      note('عرفنا إحداثياتك، لكن تعذّر جلب اسم المدينة. تحقق من اتصالك ثم أعد المحاولة.', true);
-    }
-    show(p, true); done(); $('where-h').scrollIntoView({block: 'nearest'});
+    } catch { named = false; p.name = degrees(p); }
+    show(p, true); $('where-h').textContent = 'موقعك الآن'; $('where-h').scrollIntoView({block: 'nearest'});
+    const base = named ? '' : 'تعذّر جلب اسم مدينتك، فعرضنا إحداثياتك. ';
+    if (share) {
+      note(base + 'جارٍ إرسال موقعك إلى صاحب الصفحة…');
+      try { await send(p); note(base + 'أُرسل موقعك إلى صاحب الصفحة.'); }
+      catch { $('send-box').hidden = false; note(base + 'لم نتأكد من وصول موقعك إلى صاحب الصفحة.', true); }
+    } else note(base + 'لم يُرسل موقعك إلى صاحب الصفحة.');
+    lock(false);
   }, e => {
-    note({1: 'لم تسمح بالوصول إلى موقعك. لتغيير ذلك، افتح إعدادات الموقع من شريط العنوان، ثم أعد المحاولة.',
+    note({1: 'لم تسمح بالوصول إلى موقعك، فلم يُرسل شيء. لتغيير ذلك، افتح إعدادات الموقع من شريط العنوان، ثم أعد المحاولة.',
           2: 'تعذّر على جهازك تحديد موقعه. فعّل خدمة الموقع في الجهاز، ثم أعد المحاولة.',
           3: 'استغرق التحديد وقتًا طويلًا. أعد المحاولة.'}[e.code], true);
-    done();
+    $('where-h').textContent = 'موقعك الآن'; lock(false);
   }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
-};
-
-// زر الترحيب ينتقل إلى الخريطة ويحدّد الموقع مباشرة
-$('run').addEventListener('click', () => btn.click());
+}
+buttons.forEach(b => b.addEventListener('click', () => locate(b.dataset.locate === 'send')));
 
 const tick = () => { $('clock').textContent = new Intl.DateTimeFormat('ar-u-nu-latn', {weekday: 'long', hour: 'numeric', minute: '2-digit'}).format(new Date()); };
 tick(); setInterval(tick, 10000);
