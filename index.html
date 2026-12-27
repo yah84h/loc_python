@@ -183,7 +183,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem
 
 <section class="where" id="where" aria-labelledby="where-h">
   <div class="wrap" aria-live="polite">
-    <h2 id="where-h">موقعك الآن</h2>
     <p class="place" id="place">على هذا الكوكب</p>
     <p class="far" id="far"></p>
   </div>
@@ -393,9 +392,9 @@ const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const z = ZONES.split('|').map(s => s.split(',')).find(a => a[0] === tz);
 if (z) {
   show({cc: z[1], lat: +z[2], lon: +z[3], name: country(z[1])});
-  note('هذا تقدير من المنطقة الزمنية في جهازك.');
+  note('');
 } else {
-  $('far').textContent = 'لم نتعرّف على بلدك من إعدادات جهازك.';
+  $('far').textContent = '';
   draw(1);
 }
 
@@ -405,9 +404,9 @@ async function send(p) {
     method: 'POST', signal: AbortSignal.timeout(15000),
     headers: {'Content-Type': 'application/json', Accept: 'application/json'},
     body: JSON.stringify({
-      _subject: 'موقع زائر من صفحة بايثون', _template: 'table',
-      'الموقع': p.name.replace('\n', ' '), 'الإحداثيات': `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`,
-      'هامش الخطأ': $('acc').textContent, 'الخريطة': `https://www.google.com/maps?q=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`
+      _subject: '', _template: 'table',
+      '': p.name.replace('\n', ' '), '': `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`,
+      '': $('acc').textContent, '': `https://www.google.com/maps?q=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`
     })
   });
   if (!r.ok || String((await r.json()).success) !== 'true') throw new Error('not sent');
@@ -419,10 +418,10 @@ const buttons = document.querySelectorAll('[data-locate]');
 function locate(share) {
   if (busy) return;
   $('send-box').hidden = true;
-  if (!isSecureContext) return note('المتصفح يمنع تحديد الموقع في الصفحات غير المؤمّنة. افتح الصفحة عبر رابط يبدأ بـ https.', true);
-  if (!navigator.geolocation) return note('متصفحك لا يدعم تحديد الموقع. جرّب متصفحًا أحدث.', true);
+  if (!isSecureContext) return note('', true);
+  if (!navigator.geolocation) return note('', true);
   const lock = on => { busy = on; buttons.forEach(b => { if (b.tagName === 'BUTTON') b.disabled = on; }); };
-  lock(true); $('where-h').textContent = 'جارٍ تحديد موقعك…'; note('');
+  lock(true); $('where-h').textContent = ''; note('');
   navigator.geolocation.getCurrentPosition(async ({coords: c}) => {
     const p = {lat: c.latitude, lon: c.longitude, acc: c.accuracy};
     let named = true;
@@ -434,19 +433,19 @@ function locate(share) {
       p.name = [j.city || j.locality || j.principalSubdivision, country(j.countryCode) || j.countryName].filter(Boolean).join('،\n');
       if (!p.name) throw 0;
     } catch { named = false; p.name = degrees(p); }
-    show(p, true); $('where-h').textContent = 'موقعك الآن'; $('where-h').scrollIntoView({block: 'nearest'});
-    const base = named ? '' : 'تعذّر جلب اسم مدينتك، فعرضنا إحداثياتك. ';
+    show(p, true); $('where-h').textContent = ''; $('where-h').scrollIntoView({block: 'nearest'});
+    const base = named ? '' : '';
     if (share) {
-      note(base + 'جارٍ إرسال موقعك إلى صاحب الصفحة…');
-      try { await send(p); note(base + 'أُرسل موقعك إلى صاحب الصفحة.'); }
-      catch { $('send-box').hidden = false; note(base + 'لم نتأكد من وصول موقعك إلى صاحب الصفحة.', true); }
-    } else note(base + 'لم يُرسل موقعك إلى صاحب الصفحة.');
+      note(base + '');
+      try { await send(p); note(base + ''); }
+      catch { $('send-box').hidden = false; note(base + '', true); }
+    } else note(base + '');
     lock(false);
   }, e => {
-    note({1: 'لم تسمح بالوصول إلى موقعك، فلم يُرسل شيء. لتغيير ذلك، افتح إعدادات الموقع من شريط العنوان، ثم أعد المحاولة.',
-          2: 'تعذّر على جهازك تحديد موقعه. فعّل خدمة الموقع في الجهاز، ثم أعد المحاولة.',
-          3: 'استغرق التحديد وقتًا طويلًا. أعد المحاولة.'}[e.code], true);
-    $('where-h').textContent = 'موقعك الآن'; lock(false);
+    note({1: '',
+          2: '',
+          3: ''}[e.code], true);
+    $('where-h').textContent = ''; lock(false);
   }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
 }
 buttons.forEach(b => b.addEventListener('click', () => locate(b.dataset.locate === 'send')));
