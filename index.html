@@ -41,6 +41,9 @@ a{color:inherit;text-underline-offset:.3em}
 .btn-deep:hover{background:var(--blue)}
 .btn-yellow{background:var(--yellow);color:var(--deep)}
 .btn-yellow:hover{background:var(--white)}
+.btn-line{color:var(--white);box-shadow:inset 0 0 0 2px var(--white)}
+.btn-line:hover{background:var(--white);color:var(--deep)}
+#send-box{margin-top:1.75rem}
 .btn[disabled]{opacity:.7;cursor:progress}
 
 pre,.line{font-family:var(--code);font-size:1rem;line-height:1.9;direction:ltr;text-align:left;color:var(--deep)}
@@ -188,6 +191,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem
     </dl>
     <button class="btn btn-yellow" id="locate" type="button">حدّد موقعي بدقة</button>
     <p class="note" id="note" role="status"></p>
+    <div id="send-box" hidden>
+      <a class="btn btn-line" id="send">أرسل موقعي إلى صاحب الصفحة</a>
+      <p class="note">يفتح تطبيق البريد عندك برسالة جاهزة إلى <bdi dir="ltr">yah84h@gmail.com</bdi>، فيها مدينتك وإحداثياتك. لا يُرسل شيء حتى ترسلها بنفسك.</p>
+    </div>
   </div>
 </section>
 
@@ -363,8 +370,14 @@ function show(p, exact) {
   $('far').textContent = !exact && p.cc === 'NL' ? 'البلد الذي وُلدت فيه بايثون.' : d < 40 ? 'أنت في أمستردام أو قربها، المدينة التي وُلدت فيها بايثون.'
     : `على بُعد ${exact ? num(Math.round(d)) : 'نحو ' + num(Math.max(1, Math.round(d / 100)) * 100)} كم من أمستردام، المدينة التي وُلدت فيها بايثون.`;
   svg.setAttribute('aria-label', `خريطة تصل بين أمستردام وموقعك: ${p.name}`);
-  $('coords-box').hidden = $('acc-box').hidden = !exact;
+  $('coords-box').hidden = $('acc-box').hidden = $('send-box').hidden = !exact;
   if (exact) { $('coords').textContent = degrees(p); $('acc').textContent = p.acc < 1000 ? `${num(Math.round(p.acc))} م` : `${num(Math.round(p.acc / 1000))} كم`; }
+  if (exact) {
+    // رسالة جاهزة يراجعها الزائر ويرسلها بنفسه من بريده
+    const at = `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
+    const body = ['موقعي: ' + p.name.replace('\n', ' '), 'الإحداثيات: ' + at, 'هامش الخطأ: ' + $('acc').textContent, 'https://www.google.com/maps?q=' + at].join('\r\n');
+    $('send').href = 'mailto:yah84h@gmail.com?subject=' + encodeURIComponent('موقعي من صفحة بايثون') + '&body=' + encodeURIComponent(body);
+  }
   if (seen) slither(); else draw(.02);
 }
 function note(t, err) { $('note').textContent = t; $('note').classList.toggle('err', !!err); if (err) $('note').scrollIntoView({block: 'nearest'}); }
